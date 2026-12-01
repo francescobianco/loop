@@ -1,0 +1,25 @@
+# Decisioni architetturali
+
+Registro delle decisioni (ADR). Una decisione per file: `NNNN-titolo-breve.md`.
+
+Ogni decisione dichiara anche **come verrà dismessa** la tecnologia scelta
+(principio 7 della [visione](../VISION.md)).
+
+## Modello
+
+```markdown
+# NNNN — Titolo
+
+- Stato: proposta | accettata | sostituita da NNNN
+- Data: AAAA-MM-GG
+
+## Contesto
+## Decisione
+## Alternative considerate
+## Conseguenze
+## Piano di dismissione
+```
+
+## Indice
+
+_Nessuna decisione registrata._

@@ -1,0 +1,59 @@
+# Roadmap
+
+Stato: **fase 0 — fondazione**. Nessun codice ancora; si parte dalle decisioni.
+
+Riferimento: [VISION.md](VISION.md).
+
+## Fase 0 — Fondazione
+
+- [x] Documento di visione nel repository
+- [ ] Glossario condiviso (portante, Loop, nodo, risorsa, capability, bridge)
+- [ ] Modello delle risorse: indirizzamento, tipi (lettura, scrittura, stream, azione)
+- [ ] Modello di identità: chiavi di nodo, chiave del Loop, inviti/join
+- [ ] Modello di autorizzazione: grant granulari e revocabili
+- [ ] Spike sul trasporto (Zenoh vs alternative) con due macchine reali
+- [ ] Struttura del workspace Rust (core / agent / cli / fs)
+
+## Fase 1 — MVP: la portante tra due computer
+
+Obiettivo: dimostrare solidità, semplicità e componibilità, non funzionalità.
+
+- [ ] `loop create personal` — genera identità del Loop e del primo nodo
+- [ ] `loop join personal` — secondo nodo entra tramite invito autenticato
+- [ ] Comunicazione cifrata e mutuamente autenticata tra i due nodi
+- [ ] Discovery locale (mDNS)
+- [ ] Ogni nodo espone risorse minime (es. `hostname`, `uptime`, `battery`, `notify`)
+- [ ] `loop mount personal` — FUSE su `~/Loop/personal/`
+- [ ] `cat` di una risorsa remota, `echo >` su una risorsa remota autorizzata
+- [ ] `tail -f ~/Loop/personal/events/stream` — eventi distribuiti
+- [ ] Rifiuto esplicito di operazioni non autorizzate
+- [ ] `loop status`, `loop devices`, `loop capabilities`, `loop leave`
+- [ ] Daemon gestito da `systemd --user`
+
+## Fase 2 — Prime capability
+
+- [ ] Notifiche verso il dispositivo attualmente in uso
+- [ ] Condivisione degli appunti
+- [ ] Coding agent: stato e completamento lavori
+- [ ] Google Calendar (`services/calendar/today`)
+- [ ] Gmail (conteggio / lista email da gestire)
+- [ ] Relay opzionale su VPS (nodi fuori dalla LAN)
+
+## Fase 3 — Dispositivi embedded
+
+- [ ] Bridge ESP32
+- [ ] Braccialetto ID115 con firmware personalizzato (battery, vibrate, display, pulsante)
+- [ ] Automazioni: appuntamento → vibrazione; pulsante → automazione autorizzata
+
+## Domande aperte
+
+Da risolvere prima o durante la fase 0. Ogni risposta diventa una decisione in `docs/decisions/`.
+
+1. **Trasporto** — Zenoh offre pub/sub, query e storage distribuiti; è sufficiente e abbastanza stabile per un core che deve durare decenni? Alternative: libp2p, QUIC diretto (quinn) + protocollo proprio, NATS.
+2. **Identità** — formato delle chiavi (Ed25519?), come si lega un nodo a un Loop, come si revoca un nodo compromesso.
+3. **Autorizzazione** — capability token (stile macaroon/biscuit/UCAN) o ACL nel core? Chi le emette?
+4. **Semantica del filesystem** — cosa succede a `cat` se il nodo è offline? Cache, errore, ultimo valore noto? Come si rappresentano azioni (`vibrate`) e stream (`events/stream`)?
+5. **Namespace** — il path è `~/Loop/<loop>/devices/<nome>/...`: chi assegna i nomi dei dispositivi? Collisioni?
+6. **Estensioni** — processi separati che parlano con l'agent via socket locale? Che interfaccia minima? Isolamento?
+7. **Formati aperti** — come garantire che i dati restino accessibili senza Loop (principio 3)? Export su file semplici?
+8. **Piattaforme** — FUSE su Linux subito; macOS (macFUSE/FSKit) e Windows (WinFsp) quando?
