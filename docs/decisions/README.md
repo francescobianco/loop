@@ -23,3 +23,4 @@ Ogni decisione dichiara anche **come verrà dismessa** la tecnologia scelta
 ## Indice
 
 - [0001 — Zenoh come trasporto, autorizzazione end-to-end nel core](0001-trasporto-zenoh.md) — proposta
+- [0002 — Autorizzazione con token biscuit e richieste firmate dal titolare](0002-token-di-capability.md) — proposta

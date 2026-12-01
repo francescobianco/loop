@@ -1,6 +1,6 @@
 # Roadmap
 
-Stato: **fase 0 — fondazione**. Primo spike sul trasporto completato.
+Stato: **fase 0 — fondazione**. Spike su trasporto e token di capability completati.
 
 Riferimento: [VISION.md](VISION.md).
 
@@ -13,7 +13,9 @@ Riferimento: [VISION.md](VISION.md).
 - [ ] Modello di autorizzazione: grant granulari e revocabili
 - [x] Spike sul trasporto Zenoh in locale → [ADR 0001](decisions/0001-trasporto-zenoh.md) (proposta)
 - [ ] Ripetere lo spike su due macchine reali (+ relay VPS)
-- [ ] Spike sui token di capability end-to-end (biscuit / UCAN / formato proprio)
+- [x] Spike sui token di capability end-to-end → [ADR 0002](decisions/0002-token-di-capability.md) (proposta)
+- [ ] Gerarchia delle chiavi (root offline, chiavi di emissione) e delega tra identità
+- [ ] Autorizzazione degli eventi (pub/sub) e riservatezza del payload attraverso i relay
 - [ ] Struttura del workspace Rust (core / agent / cli / fs)
 
 ## Fase 1 — MVP: la portante tra due computer
@@ -53,7 +55,7 @@ Da risolvere prima o durante la fase 0. Ogni risposta diventa una decisione in `
 
 1. **Trasporto** — *Parziale: Zenoh va bene come trasporto, ma non come modello di autorizzazione (ADR 0001).* Zenoh offre pub/sub, query e storage distribuiti; è sufficiente e abbastanza stabile per un core che deve durare decenni? Alternative: libp2p, QUIC diretto (quinn) + protocollo proprio, NATS.
 2. **Identità** — formato delle chiavi (Ed25519?), come si lega un nodo a un Loop, come si revoca un nodo compromesso.
-3. **Autorizzazione** — capability token (stile macaroon/biscuit/UCAN) o ACL nel core? Chi le emette?
+3. **Autorizzazione** — *Parziale: token biscuit + busta firmata dal titolare, verificati dal proprietario (ADR 0002). Aperti: delega, eventi, revoca persistente.* Capability token (stile macaroon/biscuit/UCAN) o ACL nel core? Chi le emette?
 4. **Semantica del filesystem** — cosa succede a `cat` se il nodo è offline? Cache, errore, ultimo valore noto? Come si rappresentano azioni (`vibrate`) e stream (`events/stream`)?
 5. **Namespace** — il path è `~/Loop/<loop>/devices/<nome>/...`: chi assegna i nomi dei dispositivi? Collisioni?
 6. **Estensioni** — processi separati che parlano con l'agent via socket locale? Che interfaccia minima? Isolamento?
