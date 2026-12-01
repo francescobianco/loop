@@ -14,3 +14,7 @@ target/
 .DS_Store
 
 .env
+
+# Spike-generated material
+spikes/*/certs/
+spikes/*/tokens/
