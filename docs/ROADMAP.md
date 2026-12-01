@@ -1,6 +1,6 @@
 # Roadmap
 
-Stato: **fase 0 — fondazione**. Nessun codice ancora; si parte dalle decisioni.
+Stato: **fase 0 — fondazione**. Primo spike sul trasporto completato.
 
 Riferimento: [VISION.md](VISION.md).
 
@@ -11,7 +11,9 @@ Riferimento: [VISION.md](VISION.md).
 - [ ] Modello delle risorse: indirizzamento, tipi (lettura, scrittura, stream, azione)
 - [ ] Modello di identità: chiavi di nodo, chiave del Loop, inviti/join
 - [ ] Modello di autorizzazione: grant granulari e revocabili
-- [ ] Spike sul trasporto (Zenoh vs alternative) con due macchine reali
+- [x] Spike sul trasporto Zenoh in locale → [ADR 0001](decisions/0001-trasporto-zenoh.md) (proposta)
+- [ ] Ripetere lo spike su due macchine reali (+ relay VPS)
+- [ ] Spike sui token di capability end-to-end (biscuit / UCAN / formato proprio)
 - [ ] Struttura del workspace Rust (core / agent / cli / fs)
 
 ## Fase 1 — MVP: la portante tra due computer
@@ -49,7 +51,7 @@ Obiettivo: dimostrare solidità, semplicità e componibilità, non funzionalità
 
 Da risolvere prima o durante la fase 0. Ogni risposta diventa una decisione in `docs/decisions/`.
 
-1. **Trasporto** — Zenoh offre pub/sub, query e storage distribuiti; è sufficiente e abbastanza stabile per un core che deve durare decenni? Alternative: libp2p, QUIC diretto (quinn) + protocollo proprio, NATS.
+1. **Trasporto** — *Parziale: Zenoh va bene come trasporto, ma non come modello di autorizzazione (ADR 0001).* Zenoh offre pub/sub, query e storage distribuiti; è sufficiente e abbastanza stabile per un core che deve durare decenni? Alternative: libp2p, QUIC diretto (quinn) + protocollo proprio, NATS.
 2. **Identità** — formato delle chiavi (Ed25519?), come si lega un nodo a un Loop, come si revoca un nodo compromesso.
 3. **Autorizzazione** — capability token (stile macaroon/biscuit/UCAN) o ACL nel core? Chi le emette?
 4. **Semantica del filesystem** — cosa succede a `cat` se il nodo è offline? Cache, errore, ultimo valore noto? Come si rappresentano azioni (`vibrate`) e stream (`events/stream`)?

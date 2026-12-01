@@ -34,7 +34,7 @@ Loop non è una piattaforma di automazione, un sistema domotico né un servizio 
 
 ## Stato
 
-Fase 0: fondazione. Nessun codice ancora.
+Fase 0: fondazione. Primo spike: [trasporto Zenoh](spikes/zenoh-transport/).
 
 ## Licenza
 

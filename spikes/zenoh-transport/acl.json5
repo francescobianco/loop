@@ -1,0 +1,63 @@
+// Access policy enforced by EVERY node on its own links (Zenoh ACL, default deny).
+// Subjects are identified by the CN of their mTLS certificate (signed by the Loop CA).
+//
+// Flows are seen from the node enforcing the policy:
+//   ingress = coming from the remote face into this node
+//   egress  = going from this node to the remote face
+{
+  enabled: true,
+  default_permission: "deny",
+  rules: [
+    {
+      // Nodes of the Loop route traffic for each other.
+      id: "peer-mesh",
+      messages: ["put", "delete", "declare_subscriber", "query", "declare_queryable", "reply",
+                 "liveliness_token", "declare_liveliness_subscriber", "liveliness_query"],
+      flows: ["ingress", "egress"],
+      permission: "allow",
+      key_exprs: ["loop/personal/**"],
+    },
+    {
+      // The CLI may read every device resource...
+      id: "cli-read-devices",
+      messages: ["query", "reply", "declare_queryable"],
+      flows: ["ingress", "egress"],
+      permission: "allow",
+      key_exprs: ["loop/personal/devices/**"],
+    },
+    {
+      // ...trigger the notify action...
+      id: "cli-notify",
+      messages: ["put"],
+      flows: ["ingress"],
+      permission: "allow",
+      key_exprs: ["loop/personal/devices/*/notify"],
+    },
+    {
+      // ...and follow the event stream.
+      id: "cli-events",
+      messages: ["declare_subscriber", "put"],
+      flows: ["ingress", "egress"],
+      permission: "allow",
+      key_exprs: ["loop/personal/events/**"],
+    },
+    {
+      // A guest may only read hostnames.
+      id: "guest-hostname",
+      messages: ["query", "reply", "declare_queryable"],
+      flows: ["ingress", "egress"],
+      permission: "allow",
+      key_exprs: ["loop/personal/devices/*/hostname"],
+    },
+  ],
+  subjects: [
+    { id: "nodes", cert_common_names: ["office", "notebook"] },
+    { id: "cli",   cert_common_names: ["cli"] },
+    { id: "guest", cert_common_names: ["guest"] },
+  ],
+  policies: [
+    { rules: ["peer-mesh"], subjects: ["nodes"] },
+    { rules: ["cli-read-devices", "cli-notify", "cli-events"], subjects: ["cli"] },
+    { rules: ["guest-hostname"], subjects: ["guest"] },
+  ],
+}

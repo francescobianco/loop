@@ -22,4 +22,4 @@ Ogni decisione dichiara anche **come verrà dismessa** la tecnologia scelta
 
 ## Indice
 
-_Nessuna decisione registrata._
+- [0001 — Zenoh come trasporto, autorizzazione end-to-end nel core](0001-trasporto-zenoh.md) — proposta
