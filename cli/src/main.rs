@@ -160,15 +160,16 @@ fn ls(cli: &Cli, only: &[String], offline: bool) -> Result<()> {
         (direct, remote, ble.map(|h| h.join().ok().flatten()))
     });
 
-    // Assemble: one presence per resource, plus the paths of mobile resources.
-    let results: Vec<Vec<(Presence, Vec<(String, Presence)>)>> = plans
+    // Assemble one presence per resource. A mobile resource shows only the node that
+    // reaches it now (its best path), not every possible path.
+    let results: Vec<Vec<Presence>> = plans
         .iter()
         .enumerate()
         .map(|(i, ps)| {
             ps.iter()
                 .enumerate()
                 .map(|(j, plan)| match plan {
-                    Plan::Direct(_) => (direct.get(&(i, j)).cloned().unwrap_or(Presence::Declared), vec![]),
+                    Plan::Direct(_) => direct.get(&(i, j)).cloned().unwrap_or(Presence::Declared),
                     Plan::Paths(paths) => {
                         let ps: Vec<(String, Presence)> = paths
                             .iter()
@@ -180,15 +181,17 @@ fn ls(cli: &Cli, only: &[String], offline: bool) -> Result<()> {
                             .collect();
                         // on ties prefer the first declared path (rev + max_by_key keeps the last max)
                         let best = ps.iter().rev().max_by_key(|(_, p)| p.rank());
-                        let overall = match best {
-                            Some((via, p)) if p.is_up() => Presence::Present { via: format!("da {via}") },
-                            Some((via, Presence::Reachable { .. })) => Presence::Reachable { via: format!("da {via}") },
+                        let link = loops[i].1.resources[j].link.as_deref().unwrap_or("?");
+                        match best {
+                            Some((via, p)) if p.is_up() => Presence::Present { via: format!("via {via} ({link})") },
+                            Some((via, Presence::Reachable { .. })) => {
+                                Presence::Reachable { via: format!("via {via} ({link}, non verificato)") }
+                            }
                             Some((_, Presence::Absent { .. })) => {
-                                Presence::Absent { via: "nessun percorso attivo".into() }
+                                Presence::Absent { via: "nessun nodo lo raggiunge ora".into() }
                             }
                             _ => Presence::Declared,
-                        };
-                        (overall, ps)
+                        }
                     }
                 })
                 .collect()
@@ -210,11 +213,11 @@ fn ls(cli: &Cli, only: &[String], offline: bool) -> Result<()> {
         if i > 0 {
             println!();
         }
-        let up = res.iter().filter(|(p, _)| p.is_up()).count();
+        let up = res.iter().filter(|p| p.is_up()).count();
         let desc = lp.description.as_deref().map(|d| format!("  {}", st.dim(d))).unwrap_or_default();
         println!("{}{}  {}", st.bold(&lp.name), desc, st.dim(&format!("{up}/{} presenti", res.len())));
         let n = lp.resources.len();
-        for (j, ((name, decl), (p, paths))) in lp.resources.iter().zip(res).enumerate() {
+        for (j, ((name, decl), p)) in lp.resources.iter().zip(res).enumerate() {
             let last = j + 1 == n;
             let (state, via) = st.presence(p);
             let mut kind = decl.kind.clone().unwrap_or_default();
@@ -229,12 +232,6 @@ fn ls(cli: &Cli, only: &[String], offline: bool) -> Result<()> {
                 state,
                 st.dim(&via),
             );
-            let stem = if last { "    " } else { "│   " };
-            for (k, (via_node, pp)) in paths.iter().enumerate() {
-                let (state, via) = st.presence(pp);
-                let br = if k + 1 == paths.len() { "└─" } else { "├─" };
-                println!("{}{} {}  {}  {}", st.dim(stem), st.dim(br), pad(&format!("da {via_node}"), name_w + kind_w), state, st.dim(&via));
-            }
         }
         if n == 0 {
             println!("{}", st.dim("└── (nessuna risorsa dichiarata)"));
