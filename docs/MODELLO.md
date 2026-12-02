@@ -113,6 +113,32 @@ Da `yoga7` la risorsa `proxy` è raggiungibile perché `~/.hosts` di yoga7 ha un
 `proxy`. Su una macchina senza quel record, `proxy` resta dichiarata ma non raggiungibile
 da lì. `~/.hosts` non è l'unica fonte: le altre si aggiungono senza cambiare il modello.
 
+### Nodi mobili
+
+Alcune risorse non hanno un indirizzo fisso: un braccialetto è raggiungibile da qualunque
+computer gli sia vicino. Nel file del Loop si dichiarano **mobili**, con il collegamento
+e i nodi che possono fargli da ponte:
+
+```yaml
+  fh-mos:
+    kind: device
+    mobile: true
+    link: ble
+    ble_name: FH-MOS
+    via: [yoga7, intel5]
+```
+
+Ogni nodo in `via` è un percorso possibile. Dal nodo locale Loop verifica il collegamento
+direttamente (per esempio con una scansione BLE). Per un nodo remoto verifica di poterlo
+raggiungere; l'ultimo salto (remoto → braccialetto) richiede un agente su quel nodo. La
+risorsa è presente se almeno un percorso funziona:
+
+```
+└── fh-mos  device*    ● presente       da yoga7
+    ├─ da yoga7        ● presente       ble FH-MOS C0:00:A1:B1:02:64
+    └─ da intel5       ○ assente        ~/.hosts → 192.168.144.10:22
+```
+
 ## Stati di un nodo
 
 | Stato          | Significato                                          | Nel filesystem                    |

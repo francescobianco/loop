@@ -26,6 +26,18 @@ pub struct Resource {
     pub kind: Option<String>,
     #[serde(default)]
     pub description: Option<String>,
+    /// A mobile resource has no fixed address: it is reached through nearby nodes.
+    #[serde(default)]
+    pub mobile: bool,
+    /// How the resource is reached from the nodes in `via` (e.g. `ble`).
+    #[serde(default)]
+    pub link: Option<String>,
+    /// Name the device advertises over Bluetooth Low Energy.
+    #[serde(default)]
+    pub ble_name: Option<String>,
+    /// Declared nodes that can reach this resource (bridges).
+    #[serde(default)]
+    pub via: Vec<String>,
     /// Any other declared attribute (os, provider, model, hints, ...).
     #[serde(flatten)]
     pub extra: IndexMap<String, serde_yaml::Value>,
