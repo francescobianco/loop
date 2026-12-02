@@ -57,6 +57,7 @@ Obiettivo: dimostrare solidità, semplicità e componibilità, non funzionalità
 - [ ] Prima automazione reale: `ciao-braccialetto` (script nel namespace, driver btedge) — vedi [MODELLO](MODELLO.md#automazioni)
 - [ ] btedge: adapter FH-MOS (`vibrate`, `notify`) e azioni con argomento
 - [ ] btedge come fonte di presenza per `loop ls`
+- [ ] Driver notifiche desktop (D-Bus → `devices/<nodo>/notifications`) e automazione `calendario-al-polso`, calendario via GNOME Online Accounts
 
 ## Domande aperte
 

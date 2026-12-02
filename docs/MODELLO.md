@@ -262,6 +262,57 @@ Da fare in btedge, non in Loop:
 Da fare in MorseOS: un comando che mostra un testo sullo schermo. Fino ad allora
 `notify` può vibrare il messaggio in codice Morse.
 
+### Notifiche del desktop e calendario, senza API di Google
+
+Stesso schema: una fonte concreta diventa un file, uno script la collega al braccialetto.
+
+**Obiettivo**: quando scatta un evento del calendario, la notifica arriva sul braccialetto.
+**Vincolo**: niente API di Google, che obbligano a creare un client OAuth, custodire un
+client secret e rinnovare i token.
+
+**Idea**: il calendario è già sul desktop. GNOME, con l'account Google aggiunto in
+*Impostazioni → Account online*, sincronizza il calendario tramite Evolution Data Server e
+mostra i promemoria con `evolution-alarm-notify`. Ogni promemoria è una notifica sul D-Bus
+di sessione (`org.freedesktop.Notifications.Notify`). L'autenticazione la gestisce GNOME:
+Loop non vede token né segreti. È di nuovo il livello concreto: il calendario è presente
+perché la sessione desktop di `yoga7` è aperta.
+
+Un driver su `yoga7`, fuori dal core, ascolta il D-Bus ed espone le notifiche come file,
+una riga per notifica (`app`, `titolo`, `testo` separati da tabulazione):
+
+```
+~/Loop/lab/devices/yoga7/notifications
+```
+
+```sh
+#!/bin/sh
+# ~/Loop/lab/automations/calendario-al-polso
+# I promemoria del calendario arrivano anche al polso.
+tail -F ~/Loop/lab/devices/yoga7/notifications | while IFS="$(printf '\t')" read -r app title body; do
+  case "$app" in
+    evolution*|*[Cc]alendar*|*[Rr]eminder*) echo "$title" > ~/Loop/lab/devices/fh-mos/notify ;;
+  esac
+done
+```
+
+Se domani il calendario arriva da un'altra parte (un altro desktop, un altro servizio),
+cambia la fonte; il braccialetto e il resto dell'ecosistema non se ne accorgono.
+
+**Verificato su yoga7 (2026-12-02)**:
+
+- `dbus-monitor --session` cattura le notifiche **senza permessi di root** (prova con
+  `notify-send`).
+- Ogni notifica compare **due volte** sul bus (dall'applicazione a GNOME Shell, poi
+  inoltrata): il driver deve eliminare i doppioni.
+- `evolution-alarm-notify` ed `evolution-calendar-factory` sono attivi.
+- Oggi in GNOME Online Accounts **non c'è un account Google**: va aggiunto.
+- Da verificare al primo promemoria reale: il nome dell'applicazione (`app`) con cui
+  arrivano i promemoria, per filtrarli con precisione.
+
+**Limite**: le notifiche esistono solo mentre una sessione desktop è aperta. Se anche
+`intel5` le inoltra, lo stesso promemoria arriverebbe due volte: è di nuovo la domanda
+"chi esegue le automazioni una volta sola".
+
 ### La verifica (2026-12-02)
 
 L'automazione "ogni volta che il braccialetto viene raggiunto da un nodo qualunque, si
