@@ -191,6 +191,19 @@ Esempi:
 
 L'AI è una risorsa di Loop, non un suo requisito.
 
+## Dichiarazione e concretezza
+
+Un ecosistema è **dichiarato** in un repository pubblico (per convenzione `myloop`) e
+**realizzato** dalle macchine che lo raggiungono. La dichiarazione dice che cosa esiste;
+chiavi SSH, password e accessi fisici (USB, Bluetooth) decidono che cosa è presente e da
+dove passa. Un nodo esiste perché è dichiarato, anche quando è assente. Ricostruire un
+ecosistema significa ripartire dal repository.
+
+La sicurezza deve essere noiosa: Loop usa i meccanismi che esistono già (SSH, permessi
+Unix) e referenzia i segreti dove si trovano, senza spostarli in un deposito proprio.
+
+Dettagli: [MODELLO.md](MODELLO.md).
+
 ## Implementazione iniziale
 
 | Tecnologia     | Impiego proposto                           |

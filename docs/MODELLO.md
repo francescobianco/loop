@@ -1,0 +1,192 @@
+# Modello funzionale: dichiarazione e concretezza
+
+> Come si usa un ecosistema Loop, prima di come è implementato.
+> Riferimenti: [VISION.md](VISION.md), [ROADMAP.md](ROADMAP.md).
+
+## L'idea in una frase
+
+Un ecosistema Loop è **dichiarato** in un repository pubblico e **realizzato** dalle
+macchine concrete che lo raggiungono. La dichiarazione dice *che cosa esiste*; la
+concretezza (chiavi SSH, password, cavi USB, accoppiamenti Bluetooth) decide *che cosa
+è presente adesso* e *da dove passa*.
+
+## Livello 1 — Dichiarazione (pubblico, nel repository)
+
+Ogni persona che vuole un ecosistema resistente al tempo lo dichiara in un repository,
+per convenzione `myloop` (es. `francescobianco/myloop`).
+
+- **Un Loop è un singolo file YAML** (`lab.yaml`, `family.yaml`, `work.yaml`).
+  Per avere più Loop si creano più file.
+- **I Loop non si annidano**: ogni file è indipendente.
+- Il file dichiara tutte le risorse del Loop: computer, dispositivi, servizi, agenti.
+- **Nessun segreto**, solo ciò che esiste; testo leggibile senza Loop (principio 3),
+  versionato, condivisibile.
+
+```
+myloop/
+├── README.md
+├── lab.yaml
+└── family.yaml        # un altro Loop, se serve
+```
+
+```yaml
+# lab.yaml
+loop: lab
+description: Il mio laboratorio
+owner: francescobianco
+
+resources:
+  yoga7:
+    kind: computer
+    description: Notebook Lenovo Yoga 7
+    os: linux
+```
+
+Il formato delle risorse è in definizione: si costruisce a partire dal Loop reale `lab`.
+
+**Un nodo esiste perché è dichiarato**, anche quando è spento, perso o non ancora
+costruito. Togliere una risorsa dal file è dismetterla; aggiungerla è progettarla.
+
+## Livello 2 — Concretezza (privato, sulle macchine)
+
+La presenza di un nodo non si dichiara: **si ha o non si ha**. Dipende da fatti concreti
+che esistono già, fuori da Loop:
+
+| Fatto concreto                            | Dove sta già                    |
+| ----------------------------------------- | ------------------------------- |
+| Chiave SSH per entrare in `office`        | `~/.ssh/` di `notebook`         |
+| Accoppiamento BLE con il braccialetto     | stack Bluetooth di `office`     |
+| Token OAuth di Gmail                      | una variabile d'ambiente su `vps` |
+| ESP32 collegato via USB                   | `/dev/ttyUSB0` di `office`      |
+| Password di un servizio                   | il password manager dell'utente |
+
+Loop **non sposta questi segreti e non li duplica in un suo deposito**: li referenzia
+dove sono. Se una password vive solo come variabile d'ambiente su una macchina precisa,
+allora per usare quel servizio si passa da quella macchina. Non è una regola scritta da
+qualche parte: è la conseguenza operativa di dove sta la password.
+
+### Il filo d'Arianna
+
+Per raggiungere un nodo, Loop segue la catena dei fatti concreti:
+
+```
+io (notebook) ──ssh──▶ office ──ble──▶ wristband
+   chiave in ~/.ssh      accoppiamento BLE di office
+```
+
+`cat ~/Loop/personal/devices/wristband/battery` da `notebook` funziona perché esiste
+questa catena, non perché una policy dice che deve funzionare. Se la catena si spezza
+(office spento, chiave rimossa) il nodo resta dichiarato ma diventa assente.
+
+Il percorso **si ricava**, non si progetta. Gli `hints` nel repository aiutano a
+cercare, ma la verità è sempre quella concreta.
+
+### Fonti concrete
+
+Loop trova i fatti concreti in **fonti** che esistono già sulla macchina. Ogni fonte
+risponde alla stessa domanda: *da qui, come raggiungo questa risorsa?*
+
+| Fonte | Cosa dice | Stato |
+| ----- | --------- | ----- |
+| [`~/.hosts`](https://github.com/francescobianco/dothosts) | indirizzo, utente, password, estensioni, per nome | **standard** |
+| `~/.ssh/config`, `~/.ssh/` | alias, chiavi, `ProxyJump` | previsto |
+| variabili d'ambiente | token e segreti di servizi | previsto |
+| accoppiamenti Bluetooth, `/dev/tty*` | dispositivi fisici collegati | previsto |
+
+`~/.hosts` è la fonte standard: un file di testo per utente, una riga per host, campi
+`chiave=valore` (specifica in [dothosts](https://github.com/francescobianco/dothosts)).
+La risorsa dichiarata nel Loop e il record in `~/.hosts` si collegano per **nome**:
+
+```yaml
+# lab.yaml (pubblico)
+resources:
+  proxy:
+    kind: computer
+```
+
+```
+# ~/.hosts su yoga7 (privato, chmod 600)
+host=203.0.113.7  name=proxy  user=root  password=…
+```
+
+Da `yoga7` la risorsa `proxy` è raggiungibile perché `~/.hosts` di yoga7 ha un record
+`proxy`. Su una macchina senza quel record, `proxy` resta dichiarata ma non raggiungibile
+da lì. `~/.hosts` non è l'unica fonte: le altre si aggiungono senza cambiare il modello.
+
+## Stati di un nodo
+
+| Stato          | Significato                                          | Nel filesystem                    |
+| -------------- | ---------------------------------------------------- | --------------------------------- |
+| **dichiarato** | è nel repository                                     | la directory esiste               |
+| **raggiungibile** | esiste una catena concreta verso di lui da qui    | `status` = `reachable`            |
+| **presente**   | la catena funziona in questo momento                 | le risorse rispondono             |
+| **assente**    | dichiarato, ma nessuna catena funziona ora           | `status` = `absent`, letture → `EHOSTDOWN` |
+
+```sh
+$ ls ~/Loop/personal/devices/
+notebook  office  vps  wristband
+
+$ cat ~/Loop/personal/devices/wristband/status
+absent        # dichiarato, ma office è spento
+
+$ cat ~/Loop/personal/devices/wristband/path
+notebook → office (ssh) → wristband (ble)
+```
+
+## Ricostruire un ecosistema
+
+Il repository è la ricetta, le macchine sono la cucina.
+
+```sh
+# Su una macchina nuova o reinstallata
+loop build francescobianco/myloop      # legge la dichiarazione
+loop status                            # cosa è presente, cosa manca e perché
+loop mount personal                    # ~/Loop/personal/
+```
+
+`loop build` non inventa i segreti: per ogni nodo cerca il filo concreto a partire da
+questa macchina e, quando manca un anello, **lo chiede indicando dove trovarlo**:
+
+```
+wristband   assente   serve un accoppiamento BLE: è su office, office è raggiungibile
+gmail       assente   serve GMAIL_TOKEN: dichiarato su vps (env), vps non raggiungibile
+office      presente  via ssh (~/.ssh/id_ed25519)
+```
+
+Aggiornare l'ecosistema significa modificare il repository e ripetere `loop build`.
+
+## 9P: il filesystem è il protocollo
+
+Ogni nodo presente esporta le proprie risorse come un server **9P** (il protocollo di
+Plan 9 per i filesystem remoti, aperto e stabile da decenni). `~/Loop/personal/` è la
+composizione degli export dei nodi, più una directory segnaposto per ogni nodo dichiarato
+ma assente.
+
+Il trasporto più semplice è **9P dentro SSH**:
+
+```sh
+ssh office loop-agent export      # 9P su stdin/stdout, nessuna porta aperta
+```
+
+- l'autenticazione è quella di SSH (`authorized_keys`, `known_hosts`);
+- il filo d'Arianna attraverso più macchine è un `ProxyJump` di SSH;
+- un dispositivo senza SSH (BLE, USB, ESP32) è esportato come file dal nodo che lo
+  raggiunge concretamente: il nodo fa da ponte;
+- quello che un nodo esporta a una certa chiave lo decide un file di testo sul nodo,
+  come `authorized_keys`.
+
+Niente token, niente blockchain: **la sicurezza è noiosa**, ed è quella che esiste già.
+
+## Domande aperte
+
+1. ~~Formato della dichiarazione~~: deciso, un file YAML per Loop, senza annidamento.
+2. **Loop condivisi** (`family`, `work`): in quale repository vivono, e come si
+   compongono le dichiarazioni di più persone?
+3. **Riferimenti ai segreti**: per gli host il collegamento è il nome in `~/.hosts`.
+   Per le altre fonti (variabili d'ambiente, BLE) serve una sintassi esplicita?
+4. **Identità del nodo**: il nome dichiarato (`office`) corrisponde alla chiave SSH
+   dell'host? Cosa succede quando si reinstalla una macchina con lo stesso nome?
+5. **Assenza**: le letture su un nodo assente restituiscono errore o l'ultimo valore
+   noto (con la sua data)?
+6. **Chi esegue `loop build`**: ogni macchina per conto suo, oppure una macchina
+   costruisce e configura anche le altre?

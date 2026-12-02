@@ -1,6 +1,6 @@
 # 0002 — Autorizzazione con token biscuit e richieste firmate dal titolare
 
-- Stato: proposta
+- Stato: rimandata (2026-12-02), vedi [0003](0003-9p-su-ssh.md)
 - Data: 2026-12-01
 - Evidenza: [spike token di capability](../../spikes/capability-tokens/README.md)
 - Completa: [0001](0001-trasporto-zenoh.md)

@@ -1,6 +1,6 @@
 # 0001 — Zenoh come trasporto, autorizzazione end-to-end nel core
 
-- Stato: proposta
+- Stato: rimandata (2026-12-02), vedi [0003](0003-9p-su-ssh.md)
 - Data: 2026-12-01
 - Evidenza: [spike Zenoh](../../spikes/zenoh-transport/README.md)
 

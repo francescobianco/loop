@@ -1,19 +1,24 @@
 # Roadmap
 
-Stato: **fase 0 — fondazione**. Spike su trasporto e token di capability completati.
+Stato: **fase 0 — fondazione**. Direzione: 9P su SSH, dichiarazione in `myloop` ([MODELLO](MODELLO.md), [ADR 0003](decisions/0003-9p-su-ssh.md)).
 
 Riferimento: [VISION.md](VISION.md).
 
 ## Fase 0 — Fondazione
 
 - [x] Documento di visione nel repository
+- [x] Modello funzionale: dichiarazione e concretezza ([MODELLO.md](MODELLO.md))
+- [x] Un Loop = un file YAML nel repository `myloop`, niente annidamento
+- [ ] Formato delle risorse in `lab.yaml` (in corso, sul Loop reale)
+- [x] `~/.hosts` come fonte concreta standard ([dothosts](https://github.com/francescobianco/dothosts))
+- [ ] Spike 9P su SSH: montare `~/Loop/personal/` con le risorse di due macchine
 - [ ] Glossario condiviso (portante, Loop, nodo, risorsa, capability, bridge)
 - [ ] Modello delle risorse: indirizzamento, tipi (lettura, scrittura, stream, azione)
 - [ ] Modello di identità: chiavi di nodo, chiave del Loop, inviti/join
 - [ ] Modello di autorizzazione: grant granulari e revocabili
-- [x] Spike sul trasporto Zenoh in locale → [ADR 0001](decisions/0001-trasporto-zenoh.md) (proposta)
+- [x] Spike sul trasporto Zenoh in locale → [ADR 0001](decisions/0001-trasporto-zenoh.md) (rimandata)
 - [ ] Ripetere lo spike su due macchine reali (+ relay VPS)
-- [x] Spike sui token di capability end-to-end → [ADR 0002](decisions/0002-token-di-capability.md) (proposta)
+- [x] Spike sui token di capability end-to-end → [ADR 0002](decisions/0002-token-di-capability.md) (rimandata)
 - [ ] Gerarchia delle chiavi (root offline, chiavi di emissione) e delega tra identità
 - [ ] Autorizzazione degli eventi (pub/sub) e riservatezza del payload attraverso i relay
 - [ ] Struttura del workspace Rust (core / agent / cli / fs)
