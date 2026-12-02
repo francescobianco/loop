@@ -54,6 +54,9 @@ Obiettivo: dimostrare solidità, semplicità e componibilità, non funzionalità
 - [ ] Bridge ESP32
 - [ ] Braccialetto ID115 con firmware personalizzato (battery, vibrate, display, pulsante)
 - [ ] Automazioni: appuntamento → vibrazione; pulsante → automazione autorizzata
+- [ ] Prima automazione reale: `ciao-braccialetto` (script nel namespace, driver btedge) — vedi [MODELLO](MODELLO.md#automazioni)
+- [ ] btedge: adapter FH-MOS (`vibrate`, `notify`) e azioni con argomento
+- [ ] btedge come fonte di presenza per `loop ls`
 
 ## Domande aperte
 

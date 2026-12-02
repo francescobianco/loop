@@ -203,6 +203,75 @@ ssh office loop-agent export      # 9P su stdin/stdout, nessuna porta aperta
 
 Niente token, niente blockchain: **la sicurezza è noiosa**, ed è quella che esiste già.
 
+## Automazioni
+
+**Le automazioni non stanno nella dichiarazione del Loop.** Il file `lab.yaml` dice che
+cosa esiste; un'automazione dice che cosa fare, e questo è un altro mestiere. Le
+automazioni sono **script** posizionati nel filesystem virtuale, al livello del Loop, e
+operano sul namespace con gli strumenti Unix di sempre:
+
+```
+~/Loop/lab/
+├── devices/
+│   ├── yoga7/
+│   ├── intel5/
+│   └── fh-mos/
+│       ├── status
+│       └── notify
+├── events                       # flusso degli eventi del Loop
+└── automations/
+    └── ciao-braccialetto        # script eseguibile
+```
+
+```sh
+#!/bin/sh
+# ~/Loop/lab/automations/ciao-braccialetto
+# Ogni volta che un nodo raggiunge il braccialetto, gli manda "ciao".
+tail -F ~/Loop/lab/events | while read -r resource state via; do
+  [ "$resource" = fh-mos ] && [ "$state" = present ] &&
+    echo ciao > ~/Loop/lab/devices/fh-mos/notify
+done
+```
+
+Lo script non sa nulla di Bluetooth, di quale nodo fa da ponte o di come si parla con il
+braccialetto: legge eventi e scrive su un file. Funziona perché il filesystem virtuale
+inoltra la scrittura su `fh-mos/notify` al nodo che in quel momento lo raggiunge, e quel
+nodo la consegna al dispositivo.
+
+### Chi parla con i dispositivi: i driver, fuori da Loop
+
+Il protocollo di un dispositivo **non sta in Loop**. Sta in un **driver**: un programma
+che esiste già sulla macchina ponte e che Loop usa, come usa SSH. Se il driver viene
+sostituito, gli script non cambiano, perché continuano a scrivere sugli stessi file.
+
+Per i braccialetti il driver naturale è già presente:
+[btedge](https://github.com/francescobianco/btedge), il nodo Bluetooth a maglia che gira
+su `yoga7` e `intel5`. btedge:
+
+- rileva i dispositivi e li connette in automatico, attraverso il nodo che li sente meglio;
+- contiene il protocollo di ogni famiglia di dispositivi negli *adapter*, che offrono
+  azioni (`vibrate`, …);
+- tiene una mesh tra i nodi: per Loop è anche una **fonte concreta di presenza** (vede
+  `intel5` vivo anche quando la sua porta SSH non è raggiungibile da qui).
+
+Da fare in btedge, non in Loop:
+
+- un adapter per `FH-MOS` (MorseOS) con `vibrate` e `notify`;
+- azioni con argomento (oggi `device.action("vibrate")` non accetta il testo da mandare).
+
+Da fare in MorseOS: un comando che mostra un testo sullo schermo. Fino ad allora
+`notify` può vibrare il messaggio in codice Morse.
+
+### La verifica (2026-12-02)
+
+L'automazione "ogni volta che il braccialetto viene raggiunto da un nodo qualunque, si
+connette e riceve *ciao*" ha messo alla prova il modello:
+
+- **Confermato**: Loop non deve implementare il protocollo. Il driver (btedge) esiste già
+  e sa fare connessione automatica, scelta del nodo ponte e azioni.
+- **Scartato**: dichiarare le automazioni nel file YAML del Loop.
+- **Adottato**: automazioni come script nel namespace, che usano eventi e file.
+
 ## Domande aperte
 
 1. ~~Formato della dichiarazione~~: deciso, un file YAML per Loop, senza annidamento.
@@ -216,3 +285,13 @@ Niente token, niente blockchain: **la sicurezza è noiosa**, ed è quella che es
    noto (con la sua data)?
 6. **Chi esegue `loop build`**: ogni macchina per conto suo, oppure una macchina
    costruisce e configura anche le altre?
+7. **Dove vivono gli script delle automazioni** in modo durevole: nel repository
+   `myloop`, accanto al file del Loop (es. `lab/automations/`), o altrove? Il namespace
+   è virtuale: serve un posto reale da cui proiettarli.
+8. **Chi esegue le automazioni**: operano al livello del Loop, quindi vanno eseguite una
+   volta sola anche se il Loop è montato su più nodi. Un nodo designato, il primo nodo
+   presente, o altro?
+9. **Formato degli eventi**: una riga di testo per evento (`risorsa stato via`)? Quali
+   eventi esistono oltre ai cambi di presenza?
+10. **Driver**: come dichiara un driver (btedge) quali risorse e azioni sa servire, e come
+    Loop lo scopre su una macchina?
