@@ -10,6 +10,7 @@ Riferimento: [VISION.md](VISION.md).
 - [x] Modello funzionale: dichiarazione e concretezza ([MODELLO.md](MODELLO.md))
 - [x] Un Loop = un file YAML nel repository `myloop`, niente annidamento
 - [ ] Formato delle risorse in `lab.yaml` (in corso, sul Loop reale)
+- [x] CLI `loop` installabile: `loop init`, `loop ls` (albero dei loop, presenza via `~/.hosts` + sonda TCP)
 - [x] `~/.hosts` come fonte concreta standard ([dothosts](https://github.com/francescobianco/dothosts))
 - [ ] Spike 9P su SSH: montare `~/Loop/personal/` con le risorse di due macchine
 - [ ] Glossario condiviso (portante, Loop, nodo, risorsa, capability, bridge)

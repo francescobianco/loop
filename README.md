@@ -16,6 +16,25 @@ tail -f ~/Loop/personal/events/stream
 Loop non è una piattaforma di automazione, un sistema domotico né un servizio cloud:
 è il substrato su cui queste tecnologie possono coesistere — ed essere sostituite.
 
+## CLI
+
+```sh
+cargo install --path cli               # installa `loop` in ~/.cargo/bin
+loop init ~/path/to/myloop             # il repository con le dichiarazioni (un .yaml per loop)
+loop ls                                # loop e risorse ad albero, con la presenza vista da qui
+loop ls lab --offline                  # solo un loop, senza sondare la rete
+```
+
+```
+lab  Il mio laboratorio  2/2 presenti
+├── yoga7  computer  ● locale
+└── proxy  computer  ● presente     ~/.hosts → 203.0.113.7:22
+```
+
+Stati: `● locale`, `● presente` (risponde ora), `◐ raggiungibile` (c'è un accesso, non
+verificato), `○ assente` (c'è un accesso, ma non risponde), `· dichiarato` (nessun
+accesso da questa macchina). Gli accessi si ricavano da [`~/.hosts`](https://github.com/francescobianco/dothosts).
+
 ## Principi
 
 1. Nessuna applicazione specifica deve essere indispensabile.
@@ -34,7 +53,7 @@ Loop non è una piattaforma di automazione, un sistema domotico né un servizio 
 
 ## Stato
 
-Fase 0: fondazione. Spike: [trasporto Zenoh](spikes/zenoh-transport/), [token di capability](spikes/capability-tokens/).
+Fase 0: fondazione. Prima CLI: `loop init`, `loop ls`. Spike: [trasporto Zenoh](spikes/zenoh-transport/), [token di capability](spikes/capability-tokens/).
 
 ## Licenza
 
